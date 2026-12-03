@@ -25,32 +25,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   --brand:#5b6cff;--brand-text:#fff;
 }
 body.dark{
-  /* 参考 GitHub / YouTube / Notion 深色方案：纯深底 + 两级面板 + 清晰边框 */
-  --bg:#0a0c10;           /* 页面背景：接近纯黑 */
-  --panel:#161b22;        /* 卡片/弹窗：深灰带一点冷调 */
-  --panel-soft:rgba(22,27,34,.72);
-  --ev-bg:#1c232c;        /* 时间轴事件：比卡片亮一档 */
-  --line:#30363d;         /* 边框：明确的冷灰 */
-  --text:#e6edf3;         /* 主文字：高对比白 */
-  --text-2:#c9d1d9;       /* 次级文字 */
-  --muted:#8b949e;        /* 辅助文字 */
-  --muted-2:#6e7681;      /* 更弱的辅助 */
-  --soft:#21262d;         /* 内嵌块（标签、输入框底色） */
-  --soft-2:#161b22;       /* 分段容器底色 */
-  --input:#0d1117;        /* 输入框：比卡片更深 */
-  --hover:#1f6feb1a;      /* 悬停：品牌蓝淡底 */
-  --shadow:rgba(0,0,0,.5);
-  --shadow-lg:rgba(0,0,0,.75);
-  --chip-bg:#21262d;
-  --chip-text:#b1bac4;
-  --danger:#f85149;       /* GitHub 危险红 */
-  --danger-soft:rgba(248,81,73,.15);
-  --row-night:rgba(139,148,158,.04);
-  --row-morning:rgba(245,158,11,.06);
-  --row-afternoon:rgba(59,130,246,.07);
-  --row-evening:rgba(139,92,246,.07);
-  --brand:#58a6ff;        /* GitHub 链接蓝，深色下更柔 */
-  --brand-text:#0a0c10;   /* 品牌色上的文字：深底 */
+  --bg:#0a0c10;--panel:#161b22;--panel-soft:rgba(22,27,34,.72);--ev-bg:#1c232c;
+  --line:#30363d;--text:#e6edf3;--text-2:#c9d1d9;--muted:#8b949e;--muted-2:#6e7681;
+  --soft:#21262d;--soft-2:#161b22;--input:#0d1117;--hover:#1f6feb1a;
+  --shadow:rgba(0,0,0,.5);--shadow-lg:rgba(0,0,0,.75);
+  --chip-bg:#21262d;--chip-text:#b1bac4;--danger:#f85149;--danger-soft:rgba(248,81,73,.15);
+  --row-night:rgba(139,148,158,.04);--row-morning:rgba(245,158,11,.06);
+  --row-afternoon:rgba(59,130,246,.07);--row-evening:rgba(139,92,246,.07);
+  --brand:#58a6ff;--brand-text:#0a0c10;
 }
 body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);padding:clamp(10px,1.6vw,26px);transition:background-color .2s,color .2s;min-height:100vh}
 @media (display-mode: standalone){body{padding-top:calc(clamp(10px,1.6vw,26px) + env(safe-area-inset-top))}}
@@ -301,14 +283,9 @@ body.dark .fab-add{color:var(--brand-text)}
   .avatar-lg{width:64px;height:64px;font-size:24px}
   .nick{max-width:76px}
 }
-@media (max-width:380px){
-  .nick{display:none}
-}
+@media (max-width:380px){.nick{display:none}}
 @media (max-width:900px) and (orientation:landscape) and (max-height:520px){
-  body{padding:8px 14px}
-  .app{padding-bottom:74px}
-  .tl{max-height:76vh}
-  .modal{max-height:94vh}
+  body{padding:8px 14px}.app{padding-bottom:74px}.tl{max-height:76vh}.modal{max-height:94vh}
 }
 </style>
 </head>
@@ -441,11 +418,11 @@ body.dark .fab-add{color:var(--brand-text)}
     <h2 id="loginTitle">登录</h2>
     <div id="loginEmailWrap">
       <div class="f">
-        <label>邮箱</label>
-        <input id="emailInput" type="email" autocomplete="email" placeholder="you@example.com" maxlength="120" inputmode="email" spellcheck="false">
-        <div class="f-tip">邮箱即账号，请使用常用邮箱；注册后需用该邮箱登录</div>
+        <label>手机号</label>
+        <input id="phoneInput" type="tel" autocomplete="username" placeholder="11 位手机号" maxlength="11" inputmode="numeric">
+        <div class="f-tip">手机号将作为账号使用，无需短信验证</div>
       </div>
-      <div class="f"><label>密码（至少 6 位）</label><input id="pwdInput" type="password" autocomplete="new-password" placeholder="••••••"></div>
+      <div class="f"><label>密码（至少 6 位）</label><input id="pwdInput" type="password" autocomplete="current-password" placeholder="••••••"></div>
     </div>
     <div id="nickWrap" style="display:none">
       <div class="up-row">
@@ -491,7 +468,7 @@ body.dark .fab-add{color:var(--brand-text)}
     <h2>导入日程表格</h2>
     <div class="import-hint">
       支持 <b>.csv</b> 与 <b>.xlsx</b>（第一行必须是表头）。自动识别列名：<br>
-      <b>标题</b>（必填）、日期、开始日期、截止日期、开始时间、结束时间、地点、备注、类型（任务/日程）、每周重复（是/否）。
+      <b>标题</b>（必填）、日期、开始日期、截止日期、开始时间、结束时间、地点、备注、类型（任务/日程）、每周（是/否）。
     </div>
     <div class="drop-zone" id="dropZone">
       <span data-icon="upload"></span>
@@ -511,18 +488,10 @@ body.dark .fab-add{color:var(--brand-text)}
 
 <script type="module">
 /* ============================================================
-   Supabase 后台配置（固定写在代码里，页面内不再提供设置入口）
-   ------------------------------------------------------------
-   「云端未配置」的原因：下面两项还是占位符，页面就只会用浏览器本地存储。
-   部署时直接把下面两个占位符换成真实值即可。
-   取值位置：Supabase 控制台 -> Project Settings -> API
-     url     = Project URL        （形如 https://abcdefgh.supabase.co）
-     anonKey = anon public key    （形如 eyJhbGciOiJIUzI1NiIs...）
+   Supabase 配置
    ============================================================ */
-const supabaseConfig = {
-  url: 'https://oclryfmbpyuyjznuiskh.supabase.co',
-  anonKey: 'sb_publishable_KOUMGSvBHE28JDpGxhxkDQ_3O5hYueh'
-};
+const SUPABASE_URL = 'https://afknyiphabtfyoppdufu.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_fm_tdJxFDJk7KayqagweUA_rsjKNsB6';
 
 /* ============ CONFIG ============ */
 const CONFIG = {
@@ -533,12 +502,8 @@ const CONFIG = {
   MAX_PLACES: 12,
   MAX_IMAGE_SIZE: 5 * 1024 * 1024,
   MAX_IMPORT_ROWS: 500,
-  SB_SDK_LIST: ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm',
-                'https://esm.sh/@supabase/supabase-js@2'],
-  SB_TABLE_DATA: 'kb_users',
-  SB_TABLE_PROFILES: 'profiles',
-  EMAIL_PATTERN: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
-  EMAIL_MAX: 120
+  PHONE_PATTERN: /^1[3-9]\d{9}$/,
+  PHONE_DOMAIN: '@phone.local'
 };
 
 /* ============ 通用工具 ============ */
@@ -562,17 +527,16 @@ function relDate(d){
   return fmtDateCN(d);
 }
 
-/* ============ 邮箱账号 ============ */
-function normalizeEmail(email){
-  return (email || '').trim().toLowerCase();
+/* ============ 手机号 ↔ 伪邮箱 ============ */
+function phoneToEmail(phone){
+  return phone.replace(/\s/g,'') + CONFIG.PHONE_DOMAIN;
 }
-function isValidEmail(email){
-  return CONFIG.EMAIL_PATTERN.test(email);
-}
-function emailToNick(email){
+function emailToPhone(email){
   if(!email) return '';
-  const idx = email.indexOf('@');
-  return idx > 0 ? email.slice(0, idx) : email;
+  return email.split('@')[0];
+}
+function isValidPhone(phone){
+  return CONFIG.PHONE_PATTERN.test(phone);
 }
 
 /* ============ 存储 ============ */
@@ -580,7 +544,7 @@ function safeGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function safeSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
 function safeDel(k){try{localStorage.removeItem(k)}catch(e){}}
 
-const GUEST_KEY='kb_guest_v9', THEME_KEY='kb_theme_v9', PLACES_KEY='kb_places_v9';
+const GUEST_KEY='kb_guest_sb2', THEME_KEY='kb_theme_sb2', PLACES_KEY='kb_places_sb2';
 
 /* ============ 常用位置 ============ */
 let places=[];
@@ -619,6 +583,7 @@ let syncTimer=null;
 let currentUser=null;
 let cloudReady=false;
 let cloudProfile=null;
+let sb=null;
 
 /* ============ Modal 管理 ============ */
 const Modals = {
@@ -680,92 +645,30 @@ function initTheme(){
   $('#themeToggle').addEventListener('click',()=>setTheme(!document.body.classList.contains('dark')));
 }
 
-/* ============ Supabase 客户端加载 ============ */
-const SB = { client:null, mod:null };
-let authInitDone = false;
-
-function isPlaceholder(v){
-  const s = String(v || '').trim();
-  return !s || s.indexOf('YOUR_') >= 0 || s.indexOf('{{') >= 0 || s.length < 20;
-}
-/* 后台配置：仅读取代码内写死的 Supabase 地址与密钥 */
-function backendCfg(){
-  if(!isPlaceholder(supabaseConfig.url) && !isPlaceholder(supabaseConfig.anonKey))
-    return { url:String(supabaseConfig.url).trim(), anonKey:String(supabaseConfig.anonKey).trim() };
-  return null;
-}
-
-async function loadSupabaseSDK(){
-  let lastErr = null;
-  for(let i = 0; i < CONFIG.SB_SDK_LIST.length; i++){
-    try{
-      const mod = await import(CONFIG.SB_SDK_LIST[i]);
-      const createClient = mod.createClient || (mod.default && mod.default.createClient);
-      if(typeof createClient !== 'function'){ lastErr = new Error('SDK 无 createClient'); continue; }
-      SB.mod = mod; SB.createClient = createClient;
-      return true;
-    }catch(e){ lastErr = e; }
-  }
-  throw lastErr || new Error('Supabase SDK 加载失败');
-}
-
-async function handleAuthUser(user){
-  if(user){
-    if(currentUser && currentUser.id === user.id && cloudProfile) return;
-    currentUser = user; scope = user.id;
-    setSync('已登录','');
-    await loadProfile();
-    loadScope(scope);
-    render();
-    await syncOnLogin();
-    renderUser();
-  }else{
-    currentUser = null; cloudProfile = null; scope = 'guest';
-    loadScope(scope); renderUser(); render();
-    setSync(backendCfg() ? '本地' : '未配置','offline');
-  }
-}
-
+/* ============ Supabase 初始化 ============ */
 async function initSupabase(){
-  const cfg = backendCfg();
-  if(!cfg){ setSync('未配置','offline'); return false; }
-  if(SB.client) return true;
+  if(SUPABASE_URL.includes('YOUR_PROJECT') || SUPABASE_KEY.includes('YOUR_KEY')){
+    setSync('本地','offline');
+    return false;
+  }
   try{
-    await loadSupabaseSDK();
-    SB.client = SB.createClient(cfg.url, cfg.anonKey, {
-      auth: { persistSession:true, autoRefreshToken:true }
-    });
+    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    sb = createClient(SUPABASE_URL, SUPABASE_KEY);
     cloudReady = true;
-    const { data } = await SB.client.auth.getSession();
-    await handleAuthUser(data && data.session ? data.session.user : null);
-    authInitDone = true;
-    SB.client.auth.onAuthStateChange((event, session)=>{
-      const u = (session && session.user) ? session.user : null;
-      if(event === 'SIGNED_OUT'){ handleAuthUser(null); }
-      else if(u && (!currentUser || u.id !== currentUser.id)){ handleAuthUser(u); }
+
+    const { data } = await sb.auth.getSession();
+    if(data?.session?.user) await handleSession(data.session.user);
+
+    sb.auth.onAuthStateChange(async (event, session)=>{
+      if(event === 'SIGNED_OUT') await handleSignOut();
+      else if(session?.user) await handleSession(session.user);
     });
     return true;
   }catch(e){
     console.error('Supabase 初始化失败', e);
-    cloudReady = false; SB.client = null;
     setSync('云端不可用','error');
     return false;
   }
-}
-function cloudFailHint(error){
-  const msg = (error && (error.msg || error.message)) || '未知错误';
-  const code = (error && (error.code || error.error_code)) || '';
-  const m = msg.toLowerCase();
-  if(m.indexOf('invalid login credentials') >= 0 || code === 'invalid_credentials') return '邮箱或密码错误';
-  if(m.indexOf('email not confirmed') >= 0 || code === 'email_not_confirmed')
-    return '邮箱未验证：请查收验证邮件，或在 Supabase 后台 Authentication - Providers - Email 关闭 Confirm email';
-  if(m.indexOf('already registered') >= 0 || m.indexOf('already been registered') >= 0) return '该邮箱已被注册，请直接登录';
-  if(m.indexOf('password should be at least') >= 0) return '密码至少 6 位';
-  if(m.indexOf('relation') >= 0 && m.indexOf('does not exist') >= 0) return '数据表不存在：请在 Supabase SQL Editor 执行建表 SQL';
-  if(m.indexOf('row-level security') >= 0 || m.indexOf('rls') >= 0) return 'RLS 策略未配置：请按建表 SQL 创建策略';
-  if(m.indexOf('failed to fetch') >= 0 || m.indexOf('networkerror') >= 0) return '无法连接 Supabase：检查 URL、网络与浏览器拦截';
-  if(m.indexOf('jwt') >= 0 || m.indexOf('invalid api key') >= 0) return 'anon key 无效：请到 Project Settings - API 重新复制';
-  return '云端操作失败：' + msg;
 }
 function setSync(text,cls){
   const b=$('#syncBadge'), t=$('#syncText');
@@ -773,30 +676,23 @@ function setSync(text,cls){
   b.classList.remove('offline','error');
   if(cls) b.classList.add(cls);
   t.textContent=text;
-  b.title = backendCfg() ? '云端已配置' : '云端未在后台配置，当前仅使用本地存储';
 }
 
 /* ============ 用户资料 ============ */
-function baseProfile(){
-  const mail = normalizeEmail(currentUser ? currentUser.email : '');
-  return { email: mail, nick: emailToNick(mail), avatar: '' };
-}
 async function loadProfile(){
-  if(!currentUser || !SB.client){ cloudProfile = null; return; }
-  const fallback = baseProfile();
+  if(!currentUser || !sb){ cloudProfile=null; return; }
   try{
-    const { data, error } = await SB.client
-      .from(CONFIG.SB_TABLE_PROFILES)
-      .select('email,nick,avatar')
+    const { data } = await sb.from('profiles')
+      .select('nick, avatar, phone')
       .eq('id', currentUser.id)
       .maybeSingle();
-    if(error) throw error;
-    cloudProfile = data
-      ? { email:normalizeEmail(data.email) || fallback.email, nick:data.nick || '', avatar:data.avatar || '' }
-      : fallback;
+    if(data){
+      cloudProfile = { nick: data.nick || '', avatar: data.avatar || '', phone: data.phone || '' };
+    }else{
+      cloudProfile = { nick: currentUser.phone?.slice(-4) || '用户', avatar: '', phone: currentUser.phone || '' };
+    }
   }catch(e){
-    console.error(e);
-    cloudProfile = fallback;
+    cloudProfile = { nick: currentUser.phone?.slice(-4) || '用户', avatar: '', phone: currentUser.phone || '' };
   }
 }
 
@@ -827,7 +723,7 @@ function compressImage(file, maxSize=CONFIG.AVATAR_SIZE, quality=CONFIG.AVATAR_Q
 }
 
 /* ============ 数据存储 ============ */
-function dataKey(sc){return sc==='guest'?GUEST_KEY:'kb_data_v9_'+sc}
+function dataKey(sc){return sc==='guest'?GUEST_KEY:'kb_data_sb2_'+sc}
 function readLocal(sc){
   try{
     const raw=safeGet(dataKey(sc));
@@ -908,26 +804,29 @@ function scheduleSync(){
   clearTimeout(syncTimer);
   syncTimer = setTimeout(()=>{ pushToCloud(); }, CONFIG.SAVE_DEBOUNCE);
 }
+
 async function syncOnLogin(){
-  if(!cloudReady || !currentUser || !SB.client) return;
+  if(!cloudReady || !currentUser || !sb) return;
   setSync('同步中…','');
   try{
-    const { data, error } = await SB.client
-      .from(CONFIG.SB_TABLE_DATA)
-      .select('tasks,events,updated_at')
-      .eq('id', currentUser.id)
+    const { data } = await sb.from('user_data')
+      .select('payload, updated_at')
+      .eq('user_id', currentUser.id)
       .maybeSingle();
-    if(error) throw error;
-    if(data){
+
+    if(data?.payload){
       const remote = {
-        tasks: Array.isArray(data.tasks)?data.tasks:[],
-        events: Array.isArray(data.events)?data.events:[],
-        updatedAt: data.updated_at || 0
+        tasks: Array.isArray(data.payload.tasks) ? data.payload.tasks : [],
+        events: Array.isArray(data.payload.events) ? data.payload.events : [],
+        updatedAt: new Date(data.updated_at || 0).getTime()
       };
       const localTs = S.updatedAt || 0;
       const remoteTs = remote.updatedAt || 0;
+
       if(remoteTs > localTs){
-        S.tasks = remote.tasks; S.events = remote.events; S.updatedAt = remoteTs;
+        S.tasks = remote.tasks;
+        S.events = remote.events;
+        S.updatedAt = remoteTs;
         migrateTasks(S.tasks); migrateEvents(S.events);
         saveLocal(); render();
         setSync('已同步','');
@@ -946,29 +845,47 @@ async function syncOnLogin(){
   }catch(e){
     console.error(e);
     setSync('同步失败','error');
-    setHint(cloudFailHint(e));
   }
 }
+
 async function pushToCloud(){
-  if(!cloudReady || !currentUser || !SB.client) return;
+  if(!cloudReady || !currentUser || !sb) return;
   setSync('保存中…','');
   try{
     S.updatedAt = Date.now();
     saveLocal();
-    const { error } = await SB.client
-      .from(CONFIG.SB_TABLE_DATA)
-      .upsert({
-        id: currentUser.id,
-        tasks: S.tasks,
-        events: S.events,
-        updated_at: S.updatedAt
-      }, { onConflict:'id' });
+    const { error } = await sb.from('user_data').upsert({
+      user_id: currentUser.id,
+      payload: { tasks: S.tasks, events: S.events, updatedAt: S.updatedAt },
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id' });
     if(error) throw error;
     setSync('已同步','');
   }catch(e){
     console.error(e);
     setSync('待同步','offline');
   }
+}
+
+/* ============ 会话处理 ============ */
+async function handleSession(user){
+  currentUser = user;
+  scope = user.id;
+  setSync('已登录','');
+  await loadProfile();
+  loadScope(scope);
+  render();
+  await syncOnLogin();
+  renderUser();
+}
+async function handleSignOut(){
+  currentUser = null;
+  cloudProfile = null;
+  scope = 'guest';
+  loadScope(scope);
+  renderUser();
+  render();
+  setSync('本地','offline');
 }
 
 /* ============ 头像渲染 ============ */
@@ -994,7 +911,7 @@ function renderUser(){
   if(currentUser && cloudProfile){
     btn.classList.add('hidden');
     box.classList.remove('hidden');
-    const nick = cloudProfile.nick || emailToNick(cloudProfile.email) || '用户';
+    const nick = cloudProfile.nick || cloudProfile.phone || '用户';
     $('#userNick').textContent = nick;
     paintAvatar($('#userAvatar'), nick, cloudProfile.avatar || null);
   }else{
@@ -1015,20 +932,19 @@ function updatePreview(){
 function openLogin(){
   authMode='login';
   renderAuthMode();
-  $('#emailInput').value = cloudProfile ? (cloudProfile.email || normalizeEmail(currentUser ? currentUser.email : '')) : '';
+  $('#phoneInput').value = cloudProfile ? (cloudProfile.phone||'') : '';
   $('#pwdInput').value='';
   $('#nickInput').value = cloudProfile ? (cloudProfile.nick||'') : '';
   draftAvatar = null;
   setHint(''); updatePreview();
   Modals.open('loginMask');
-  setTimeout(()=>$('#emailInput').focus(),60);
+  setTimeout(()=>$('#phoneInput').focus(),60);
 }
 function closeLogin(){ Modals.close('loginMask'); }
 function renderAuthMode(){
   const isReg = authMode==='register';
   $('#loginTitle').textContent = isReg ? '注册账户' : '登录';
   $('#authSubmit').textContent = isReg ? '注册' : '登录';
-  $('#pwdInput').autocomplete = isReg ? 'new-password' : 'current-password';
   $('#nickWrap').style.display = isReg ? '' : 'none';
   $('#authSwitch').innerHTML = isReg
     ? '已有账户？<a id="toRegister">去登录</a>'
@@ -1041,95 +957,66 @@ function setHint(text, ok){
   hint.textContent = text || '';
   hint.classList.toggle('ok', !!ok);
 }
+
 async function submitAuth(){
-  const email = normalizeEmail($('#emailInput').value);
+  const phone = $('#phoneInput').value.trim();
   const pwd = $('#pwdInput').value;
   setHint('');
-  if(!email){ setHint('请输入邮箱'); return; }
-  if(!isValidEmail(email)){ setHint('邮箱格式不正确：请填写完整邮箱，例如 name@example.com'); return; }
-  if(!pwd || pwd.length<6){ setHint('密码至少 6 位'); return; }
-  if(!cloudReady || !SB.client){
-    setHint(backendCfg()
-      ? '云端连接失败，请检查后台 Supabase 配置与网络'
-      : '云端未在后台配置：请在代码内填入 Supabase URL 与 anon key');
-    return;
-  }
-  $('#emailInput').value = email;
+  if(!phone){ setHint('请输入手机号'); return; }
+  if(!isValidPhone(phone)){ setHint('请输入有效的 11 位手机号'); return; }
+  if(!pwd || pwd.length < 6){ setHint('密码至少 6 位'); return; }
+  if(!cloudReady){ setHint('云端未配置，请先填写 Supabase 配置'); return; }
+
+  const email = phoneToEmail(phone);
+
   try{
-    if(authMode==='login'){
+    if(authMode === 'login'){
       setHint('登录中…');
-      const { error } = await SB.client.auth.signInWithPassword({ email, password:pwd });
+      const { error } = await sb.auth.signInWithPassword({ email, password: pwd });
       if(error) throw error;
       closeLogin();
     }else{
       const nick = $('#nickInput').value.trim();
       if(!nick){ setHint('请输入昵称'); return; }
       setHint('注册中…');
-      const { data, error } = await SB.client.auth.signUp({
-        email, password:pwd,
-        options:{ data:{ email, nick } }
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password: pwd,
+        options: { data: { nick, phone } }
       });
       if(error) throw error;
       if(data.user){
-        try{
-          const { error:pe } = await SB.client.from(CONFIG.SB_TABLE_PROFILES).upsert({
-            id: data.user.id, email, nick, avatar: draftAvatar || ''
-          }, { onConflict:'id' });
-          if(pe) console.error(pe);
-        }catch(pe){ console.error(pe); }
-        cloudProfile = { email, nick, avatar: draftAvatar || '' };
-        renderUser();
-      }
-      if(!data.session){
-        setHint('邮箱注册成功：请打开 ' + email + ' 查收验证邮件，点击确认链接后再登录。若想免验证，可在 Supabase 后台 Authentication - Providers - Email 关闭 Confirm email。', true);
-        return;
+        await sb.from('profiles').upsert({
+          id: data.user.id,
+          phone,
+          nick,
+          avatar: draftAvatar || ''
+        }, { onConflict: 'id' });
       }
       closeLogin();
     }
   }catch(error){
-    setHint(cloudFailHint(error));
+    const msg = error.message || '';
+    const code = error.code || '';
+    const map = {
+      'invalid_credentials': '手机号或密码错误',
+      'email_exists': '该手机号已被注册，请直接登录',
+      'user_already_exists': '该手机号已被注册，请直接登录',
+      'weak_password': '密码至少需要 6 位',
+      'email_address_invalid': '手机号格式不正确',
+      'over_email_send_rate_limit': '操作过于频繁，请稍后再试'
+    };
+    setHint(map[code] || map[msg] || '操作失败：' + msg);
   }
 }
+
 async function doLogout(){
-  if(!cloudReady || !SB.client) return;
+  if(!cloudReady || !sb) return;
   try{
     await pushToCloud();
-    await SB.client.auth.signOut();
-  }catch(e){ console.error(e); }
+    await sb.auth.signOut();
+  }catch(e){}
 }
-
-/* ============ 后台建表 SQL（部署时在 Supabase SQL Editor 执行一次） ============ */
-const CLOUD_SQL = [
-  '-- 在 Supabase 控制台 SQL Editor 中新建 SQL 片段，整段粘贴后 Run（执行一次即可）',
-  'create table if not exists public.profiles (',
-  '  id uuid primary key references auth.users(id) on delete cascade,',
-  '  email text,',
-  '  nick text,',
-  '  avatar text,',
-  '  updated_at bigint default 0',
-  ');',
-  '',
-  '',
-  '-- 兼容旧版表结构：之前若已按旧 SQL 建过 profiles（旧字段名 account），执行下面一句补齐 email 字段',
-  'alter table public.profiles add column if not exists email text;',
-  '',
-  'create table if not exists public.kb_users (',
-  '  id uuid primary key references auth.users(id) on delete cascade,',
-  "  tasks jsonb default '[]'::jsonb,",
-  "  events jsonb default '[]'::jsonb,",
-  '  updated_at bigint default 0',
-  ');',
-  '',
-  'alter table public.profiles enable row level security;',
-  'alter table public.kb_users enable row level security;',
-  '',
-  'create policy profiles_self_read  on public.profiles for select using (auth.uid() = id);',
-  'create policy profiles_self_write on public.profiles for insert with check (auth.uid() = id);',
-  'create policy profiles_self_upd   on public.profiles for update using (auth.uid() = id) with check (auth.uid() = id);',
-  'create policy kb_users_self_read  on public.kb_users for select using (auth.uid() = id);',
-  'create policy kb_users_self_write on public.kb_users for insert with check (auth.uid() = id);',
-  'create policy kb_users_self_upd   on public.kb_users for update using (auth.uid() = id) with check (auth.uid() = id);'
-].join('\n');
 
 /* ============ 更换头像 ============ */
 let pendingAvatar = null;
@@ -1143,7 +1030,7 @@ function openAvatarModal(){
 function closeAvatarModal(){ Modals.close('avatarMask'); pendingAvatar = null; }
 function renderAvatarPreview(){
   const box = $('#avatarPreviewBox'); box.innerHTML='';
-  const nick = (cloudProfile && (cloudProfile.nick || emailToNick(cloudProfile.email))) || '?';
+  const nick = (cloudProfile && (cloudProfile.nick || cloudProfile.phone)) || '?';
   if(pendingAvatar){
     const img=document.createElement('img'); img.src=pendingAvatar; box.appendChild(img);
   }else{
@@ -1154,30 +1041,21 @@ function renderAvatarPreview(){
   }
 }
 async function saveAvatar(){
-  if(!currentUser || !SB.client){ $('#avatarHint').textContent='请先登录'; return; }
+  if(!currentUser || !sb){ $('#avatarHint').textContent='请先登录'; return; }
   if(!pendingAvatar){ $('#avatarHint').textContent='请先选择图片'; return; }
   try{
     $('#avatarHint').textContent='保存中…';
-    const { data:prof } = await SB.client
-      .from(CONFIG.SB_TABLE_PROFILES)
-      .select('email,nick')
-      .eq('id', currentUser.id)
-      .maybeSingle();
-    const { error } = await SB.client
-      .from(CONFIG.SB_TABLE_PROFILES)
-      .upsert({
-        id: currentUser.id,
-        email: normalizeEmail((prof && prof.email) || currentUser.email),
-        nick: (prof && prof.nick) || '',
-        avatar: pendingAvatar
-      }, { onConflict:'id' });
+    const { error } = await sb.from('profiles').upsert({
+      id: currentUser.id,
+      avatar: pendingAvatar
+    }, { onConflict: 'id' });
     if(error) throw error;
     cloudProfile = { ...(cloudProfile||{}), avatar: pendingAvatar };
     renderUser();
     closeAvatarModal();
   }catch(e){
     console.error(e);
-    $('#avatarHint').textContent = cloudFailHint(e);
+    $('#avatarHint').textContent = '保存失败：' + (e.message || '请重试');
   }
 }
 
@@ -1219,7 +1097,6 @@ function sortTasks(list){
     return ad<bd?-1:ad>bd?1:0;
   });
 }
-const ORDER = ['todo','doing'];
 function renderBoard(){
   ORDER.forEach(s=>{
     const b=$(`.body[data-s="${s}"]`);
@@ -1360,7 +1237,6 @@ function renderSchedule(){
 function render(){renderBoard();renderSchedule();}
 
 /* ============ 新建 / 编辑弹窗 ============ */
-function setV(sel,v){ const el=$(sel); if(el) el.value=v; }
 let editId=null, editKind='task', mt='task';
 
 function openM(t, isEdit){
@@ -1372,7 +1248,7 @@ function openM(t, isEdit){
     const now=todayStr();
     $('#fstartDate').value=now; $('#fendDate').value=now;
     $('#fstart').value='09:00'; $('#ftime').value='10:00';
-    $('#fs').value='09:00'; $('#fe').value='10:00';
+    $('#fdate').value=now; $('#fs').value='09:00'; $('#fe').value='10:00';
     $('#fweekly').checked=false; $('#fplace').value='';
   }
   $$('.sw button').forEach(b=>{ b.classList.toggle('active', b.dataset.type===t); b.disabled=!!isEdit; });
@@ -1397,6 +1273,7 @@ function openEditTask(id){
   $('#fstart').value=t.startTime||'09:00';
   $('#ftime').value=t.time||'10:00';
   $('#fplace').value=t.place||'';
+  $('#fdate').value=t.startDate||todayStr();
   $('#fs').value=t.startTime||'09:00';
   $('#fe').value=t.time||'10:00';
   $('#fweekly').checked=false;
@@ -1409,6 +1286,7 @@ function openEditEvent(id){
   $('#ft').value=e.title||''; $('#fd').value=e.desc||'';
   $('#fstartDate').value=e.date||todayStr();
   $('#fendDate').value=e.endDate||e.date||todayStr();
+  $('#fdate').value=e.date||todayStr();
   $('#fs').value=e.start||'09:00'; $('#fe').value=e.end||'10:00';
   $('#fstart').value=e.start||'09:00'; $('#ftime').value=e.end||'10:00';
   $('#fplace').value=e.place||'';
@@ -1716,18 +1594,18 @@ function initModal(){
         renderSchedule();
       }
     }else{
-      let date=$('#fstartDate').value||todayStr(), dateEnd=$('#fendDate').value||date;
+      let date=$('#fdate').value||todayStr();
       let s=$('#fs').value||'09:00', en=$('#fe').value||'';
       if(!en||toMin(en)<=toMin(s)) en=fmtMin(Math.min(1439,toMin(s)+60));
       if(editId && editKind==='event'){
         const ev=S.events.find(x=>x.id===editId);
         if(ev){
-          Object.assign(ev,{title,date,endDate:dateEnd,start:s,end:en,desc:$('#fd').value.trim(),place,weekly:$('#fweekly').checked});
+          Object.assign(ev,{title,date,endDate:date,start:s,end:en,desc:$('#fd').value.trim(),place,weekly:$('#fweekly').checked});
           if(!ev.weekly) ev.exceptions=[];
           else ev.exceptions=ev.exceptions||[];
         }
       }else{
-        S.events.push({id:uid(),title,date,endDate:dateEnd,start:s,end:en,desc:$('#fd').value.trim(),weekly:$('#fweekly').checked,exceptions:[],place});
+        S.events.push({id:uid(),title,date,endDate:date,start:s,end:en,desc:$('#fd').value.trim(),weekly:$('#fweekly').checked,exceptions:[],place});
         S.date=date;
       }
       save(); closeM(); renderSchedule();
@@ -1802,9 +1680,10 @@ function initAuthUI(){
   $('#loginCancel').onclick=closeLogin;
   $('#nickInput').addEventListener('input',updatePreview);
   $('#authSubmit').onclick=submitAuth;
-  $('#emailInput').addEventListener('blur', e=>{ e.target.value = normalizeEmail(e.target.value); });
-  $('#emailInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); submitAuth(); } });
-  $('#pwdInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); submitAuth(); } });
+  $('#phoneInput').addEventListener('input',e=>{
+    const v = e.target.value.replace(/\D/g,'').slice(0,11);
+    if(e.target.value !== v) e.target.value = v;
+  });
   $('#toRegister').onclick=e=>{
     e.preventDefault();
     authMode = authMode==='register' ? 'login':'register';
@@ -1817,7 +1696,7 @@ function initAuthUI(){
     try{
       draftAvatar = await compressImage(f);
       updatePreview();
-      setHint('头像已就绪，填写邮箱后点击注册即可保存', true);
+      setHint('头像已就绪，点击注册即可保存', true);
     }catch(err){ setHint(err.message || '图片处理失败'); }
   });
 
@@ -1831,9 +1710,7 @@ function initAuthUI(){
   };
   $('#syncNowBtn').onclick=async e=>{
     e.stopPropagation(); $('#userMenu').classList.remove('show');
-    if(!backendCfg()){ setHint('云端未在后台配置，无法同步'); return; }
-    if(!cloudReady){ setHint('云端连接不可用，请检查后台配置与网络'); return; }
-    if(!currentUser){ setHint('请先登录'); return; }
+    if(!cloudReady || !currentUser){ setHint('请先登录'); return; }
     await pushToCloud();
     await syncOnLogin();
   };
@@ -1909,8 +1786,14 @@ initAuthUI();
 initPWA();
 
 (async ()=>{
-  await initSupabase();
-  if(!currentUser && !authInitDone){
+  const ok = await initSupabase();
+  if(!ok){
+    scope='guest';
+    loadScope(scope);
+    render();
+    return;
+  }
+  if(!currentUser){
     scope='guest';
     loadScope(scope);
     render();
