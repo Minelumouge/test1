@@ -493,6 +493,14 @@ body.dark .fab-add{color:var(--brand-text)}
 const SUPABASE_URL = 'https://afknyiphabtfyoppdufu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_fm_tdJxFDJk7KayqagweUA_rsjKNsB6';
 
+/* 多源回退加载 supabase-js：任一可达即可完成云端初始化 */
+const SUPABASE_CDNS = [
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm',
+  'https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2/+esm',
+  'https://gcore.jsdelivr.net/npm/@supabase/supabase-js@2/+esm',
+  'https://esm.sh/@supabase/supabase-js@2'
+];
+
 /* ============ CONFIG ============ */
 const CONFIG = {
   HOUR_HEIGHT: 56,
@@ -526,6 +534,8 @@ function relDate(d){
   if(diff===-1) return '昨天';
   return fmtDateCN(d);
 }
+
+const ORDER = ['todo', 'doing'];
 
 /* ============ 手机号 ↔ 伪邮箱 ============ */
 function phoneToEmail(phone){
@@ -582,6 +592,7 @@ let scope='guest';
 let syncTimer=null;
 let currentUser=null;
 let cloudReady=false;
+let cloudStatus='pending', cloudErr='', cloudRetrying=false;
 let cloudProfile=null;
 let sb=null;
 
@@ -646,17 +657,48 @@ function initTheme(){
 }
 
 /* ============ Supabase 初始化 ============ */
+function isPlaceholderCfg(){
+  return SUPABASE_URL.includes('YOUR_PROJECT') || SUPABASE_KEY.includes('YOUR_KEY')
+    || !SUPABASE_URL.startsWith('http') || !SUPABASE_KEY;
+}
+async function loadSupabaseLib(){
+  const errs = [];
+  for(const url of SUPABASE_CDNS){
+    try{
+      const mod = await import(url);
+      if(mod && typeof mod.createClient === 'function'){
+        console.info('supabase-js 加载成功：' + url);
+        return mod;
+      }
+      errs.push(url + ' -> 无 createClient 导出');
+    }catch(e){
+      errs.push(url + ' -> ' + (e && e.message ? e.message : String(e)));
+    }
+  }
+  const err = new Error('supabase-js 全部 CDN 加载失败：' + errs.join(' | '));
+  err.name = 'LibLoadError';
+  throw err;
+}
 async function initSupabase(){
-  if(SUPABASE_URL.includes('YOUR_PROJECT') || SUPABASE_KEY.includes('YOUR_KEY')){
+  if(isPlaceholderCfg()){
+    cloudStatus='not_configured';
+    cloudErr='SUPABASE_URL / SUPABASE_KEY 仍是占位值';
     setSync('本地','offline');
     return false;
   }
+  if(location.protocol === 'file:'){
+    console.warn('当前以 file:// 打开，部分浏览器会拦截跨域模块加载；建议用本地服务器或部署到 https 域名后访问');
+  }
   try{
-    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    const { createClient } = await loadSupabaseLib();
     sb = createClient(SUPABASE_URL, SUPABASE_KEY);
     cloudReady = true;
+    cloudStatus = 'ok';
+    cloudErr = '';
+    setSync('云端就绪','');
 
-    const { data } = await sb.auth.getSession();
+    const { data, error } = await sb.auth.getSession();
+    if(error) console.warn('getSession:', error.message);
     if(data?.session?.user) await handleSession(data.session.user);
 
     sb.auth.onAuthStateChange(async (event, session)=>{
@@ -665,10 +707,30 @@ async function initSupabase(){
     });
     return true;
   }catch(e){
-    console.error('Supabase 初始化失败', e);
-    setSync('云端不可用','error');
+    cloudReady = false;
+    cloudStatus = (e && e.name === 'LibLoadError') ? 'cdn_failed' : 'init_failed';
+    cloudErr = (e && e.message) ? e.message : String(e);
+    console.error('Supabase 初始化失败 [' + cloudStatus + ']', e);
+    setSync(cloudStatus==='cdn_failed' ? '云端不可用(SDK)' : '云端不可用', 'error');
     return false;
   }
+}
+async function retryCloud(){
+  if(cloudReady) return true;
+  if(cloudRetrying) return false;
+  cloudRetrying = true;
+  setSync('连接云端...','');
+  try{
+    return await initSupabase();
+  }finally{
+    cloudRetrying = false;
+  }
+}
+function cloudBlockMsg(){
+  if(cloudStatus==='not_configured') return '云端未配置：请在代码顶部填写 SUPABASE_URL 与 SUPABASE_KEY';
+  if(cloudStatus==='cdn_failed') return '配置已读取，但云端 SDK 加载失败：本机无法访问任何 CDN，请切换网络或关闭代理/广告拦截后重试';
+  if(cloudStatus==='init_failed') return '云端连接失败：' + (cloudErr || '未知错误') + '（请检查项目 URL、密钥、网络是否被防火墙拦截）';
+  return '云端仍在初始化：' + (cloudErr || '请稍候几秒再点一次登录');
 }
 function setSync(text,cls){
   const b=$('#syncBadge'), t=$('#syncText');
@@ -965,7 +1027,11 @@ async function submitAuth(){
   if(!phone){ setHint('请输入手机号'); return; }
   if(!isValidPhone(phone)){ setHint('请输入有效的 11 位手机号'); return; }
   if(!pwd || pwd.length < 6){ setHint('密码至少 6 位'); return; }
-  if(!cloudReady){ setHint('云端未配置，请先填写 Supabase 配置'); return; }
+  if(!cloudReady){
+    setHint('正在连接云端...');
+    const okCloud = await retryCloud();
+    if(!okCloud){ setHint(cloudBlockMsg()); return; }
+  }
 
   const email = phoneToEmail(phone);
 
@@ -1248,7 +1314,7 @@ function openM(t, isEdit){
     const now=todayStr();
     $('#fstartDate').value=now; $('#fendDate').value=now;
     $('#fstart').value='09:00'; $('#ftime').value='10:00';
-    $('#fdate').value=now; $('#fs').value='09:00'; $('#fe').value='10:00';
+    $('#fs').value='09:00'; $('#fe').value='10:00';
     $('#fweekly').checked=false; $('#fplace').value='';
   }
   $$('.sw button').forEach(b=>{ b.classList.toggle('active', b.dataset.type===t); b.disabled=!!isEdit; });
@@ -1273,7 +1339,6 @@ function openEditTask(id){
   $('#fstart').value=t.startTime||'09:00';
   $('#ftime').value=t.time||'10:00';
   $('#fplace').value=t.place||'';
-  $('#fdate').value=t.startDate||todayStr();
   $('#fs').value=t.startTime||'09:00';
   $('#fe').value=t.time||'10:00';
   $('#fweekly').checked=false;
@@ -1286,7 +1351,6 @@ function openEditEvent(id){
   $('#ft').value=e.title||''; $('#fd').value=e.desc||'';
   $('#fstartDate').value=e.date||todayStr();
   $('#fendDate').value=e.endDate||e.date||todayStr();
-  $('#fdate').value=e.date||todayStr();
   $('#fs').value=e.start||'09:00'; $('#fe').value=e.end||'10:00';
   $('#fstart').value=e.start||'09:00'; $('#ftime').value=e.end||'10:00';
   $('#fplace').value=e.place||'';
@@ -1594,7 +1658,7 @@ function initModal(){
         renderSchedule();
       }
     }else{
-      let date=$('#fdate').value||todayStr();
+      let date=$('#fstartDate').value||todayStr();
       let s=$('#fs').value||'09:00', en=$('#fe').value||'';
       if(!en||toMin(en)<=toMin(s)) en=fmtMin(Math.min(1439,toMin(s)+60));
       if(editId && editKind==='event'){
@@ -1788,6 +1852,7 @@ initPWA();
 (async ()=>{
   const ok = await initSupabase();
   if(!ok){
+    console.warn('云端不可用，已切换本地模式。状态：' + cloudStatus + '，原因：' + (cloudErr || '无'));
     scope='guest';
     loadScope(scope);
     render();
