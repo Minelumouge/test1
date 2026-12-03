@@ -75,6 +75,12 @@ h1{font-size:clamp(22px,2.4vw,36px);margin:0;letter-spacing:.5px;line-height:1.1
 .empty{text-align:center;color:var(--muted-2);font-size:12px;padding:24px 0;border:1px dashed var(--line);border-radius:10px}
 .card{background:var(--panel);border-radius:12px;padding:clamp(10px,1vw,12px) clamp(10px,1.2vw,14px);border-left:4px solid var(--c);box-shadow:0 1px 3px var(--shadow);cursor:grab}
 .card.drag{opacity:.4}
+.card.shared{cursor:default;border-left-style:dashed}
+.evcard.shared{cursor:default;border-style:dashed}
+.badge-shared{display:inline-block;margin-right:5px;padding:0 6px;border-radius:20px;background:color-mix(in srgb,var(--brand) 16%,transparent);color:var(--brand);font-size:10px;font-weight:700;line-height:1.7;vertical-align:1px;white-space:nowrap}
+.add-mine{margin-top:8px;display:inline-flex;align-items:center;gap:3px;border:1px dashed color-mix(in srgb,var(--brand) 55%,transparent);background:color-mix(in srgb,var(--brand) 8%,transparent);color:var(--brand);border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:600;line-height:1.5;cursor:pointer;font-family:inherit;white-space:nowrap;transition:.15s}
+.add-mine:hover{background:color-mix(in srgb,var(--brand) 16%,transparent)}
+.add-mine.done{border-style:solid;border-color:var(--line);background:transparent;color:var(--muted-2);cursor:default}
 .card .t{font-size:clamp(13.5px,1vw,14.5px);font-weight:600;line-height:1.45;word-break:break-word}
 .card .d{font-size:12px;color:var(--muted);margin-top:4px}
 .task-time{margin-top:7px;font-size:clamp(11.5px,.85vw,12.5px);color:var(--muted);line-height:1.55;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:3px}
@@ -127,6 +133,7 @@ input[type=date]:focus{border-color:var(--brand)}
 .evc-place svg{flex:none;color:var(--brand)}
 .evc-place span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .evc-time .tag{display:inline-block;margin-left:5px;padding:0 6px;border-radius:20px;background:var(--soft);color:var(--brand);font-size:10.5px;font-weight:600;line-height:1.6}
+.evc-time .tag.shared{background:color-mix(in srgb,var(--brand) 18%,transparent)}
 .evc-ops{display:flex;flex-direction:column;gap:4px;flex:none}
 .evc-del,.evc-edit{width:24px;height:24px;border:1px solid var(--line);background:var(--panel);border-radius:7px;color:var(--muted-2);cursor:pointer;display:grid;place-items:center;padding:0;opacity:.6}
 .evc-del:hover{background:var(--danger-soft);color:var(--danger);opacity:1}
@@ -149,6 +156,7 @@ input[type=date]:focus{border-color:var(--brand)}
 .ev .ep{font-size:9.5px;color:var(--brand);line-height:1.4;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ev .del{position:absolute;right:2px;top:2px;width:16px;height:16px;border:0;border-radius:5px;background:var(--ev-bg);color:var(--muted-2);cursor:pointer;opacity:0;display:grid;place-items:center;padding:0}
 .ev:hover .del{opacity:1}
+.ev.shared{border-left-style:dashed}
 .ev .del:hover{background:var(--danger-soft);color:var(--danger)}
 .ev .del svg{display:block}
 .tk{position:absolute;background:color-mix(in srgb,var(--c) 9%,var(--panel));border:1px dashed var(--c);border-left:3px solid var(--c);border-radius:8px;padding:3px 6px;font-size:11px;overflow:hidden;z-index:2;box-shadow:0 1px 3px var(--shadow);cursor:pointer}
@@ -184,7 +192,7 @@ body.dark .f input,body.dark .f select,body.dark .f textarea{color-scheme:dark}
 .chk .sub{display:block;font-size:11px;color:var(--muted);margin-top:2px;font-weight:400}
 .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
 .acts button{border:0;padding:10px 18px;border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit}
-#cancel,#loginCancel,#importCancel,#avatarCancel{background:var(--soft);color:var(--chip-text)}
+#cancel,#loginCancel,#importCancel,#avatarCancel,#pubCancel{background:var(--soft);color:var(--chip-text)}
 .save{background:var(--brand);color:#fff}
 body.dark .save{color:var(--brand-text)}
 /* 地点 */
@@ -304,9 +312,10 @@ body.dark .fab-add{color:var(--brand-text)}
         <span class="nick" id="userNick"></span>
         <span class="caret" data-icon="chevronDown"></span>
         <div class="user-menu" id="userMenu">
-          <button id="changeAvatarBtn" data-icon="camera">更换头像</button>
-          <button id="syncNowBtn" data-icon="sync">立即同步</button>
-          <button id="logoutBtn" class="danger" data-icon="logout">退出登录</button>
+          <button id="changeAvatarBtn"><span data-icon="camera"></span>更换头像</button>
+          <button id="publishBtn" class="hidden"><span data-icon="broadcast"></span>发布全员</button>
+          <button id="syncNowBtn"><span data-icon="sync"></span>立即同步</button>
+          <button id="logoutBtn" class="danger"><span data-icon="logout"></span>退出登录</button>
         </div>
       </div>
     </div>
@@ -462,6 +471,35 @@ body.dark .fab-add{color:var(--brand-text)}
 </div>
 <input type="file" id="avatarFilePicker" accept="image/*" hidden>
 
+<!-- 发布全员弹窗（仅管理员可见） -->
+<div class="mask" id="publishMask">
+  <div class="modal">
+    <h2>发布全员</h2>
+    <div class="sw" id="pubType">
+      <button type="button" data-ptype="event" class="active">日程</button>
+      <button type="button" data-ptype="task">任务</button>
+    </div>
+    <div class="f"><label>标题</label><input id="pubTitle" maxlength="60" placeholder="所有用户都会看到"></div>
+    <div class="f"><label>备注（可选）</label><textarea id="pubDesc" maxlength="200"></textarea></div>
+    <div class="r2">
+      <div class="f"><label>开始日期</label><input id="pubStartDate" type="date"></div>
+      <div class="f"><label>截止日期</label><input id="pubEndDate" type="date"></div>
+    </div>
+    <div class="r2">
+      <div class="f"><label>开始时间</label><input id="pubStartTime" type="time" value="09:00"></div>
+      <div class="f"><label>结束时间</label><input id="pubEndTime" type="time" value="10:00"></div>
+    </div>
+    <div class="f"><label>地点（可选）</label><input id="pubPlace" maxlength="40" placeholder="例如：公司大会议室"></div>
+    <label class="chk" id="pubWeeklyWrap"><input type="checkbox" id="pubWeekly"><span>每周固定<span class="sub">从开始日期起每周同一天出现</span></span></label>
+    <div class="f" id="pubStatusWrap" style="display:none">
+      <label>看板列</label>
+      <select id="pubStatus"><option value="todo">待办</option><option value="doing">进行中</option></select>
+    </div>
+    <p class="hint" id="pubHint"></p>
+    <div class="acts"><button type="button" id="pubCancel">取消</button><button type="button" class="save" id="pubSubmit">发布</button></div>
+  </div>
+</div>
+
 <!-- 导入表格弹窗 -->
 <div class="mask" id="importMask">
   <div class="modal">
@@ -492,6 +530,9 @@ body.dark .fab-add{color:var(--brand-text)}
    ============================================================ */
 const SUPABASE_URL = 'https://afknyiphabtfyoppdufu.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_fm_tdJxFDJk7KayqagweUA_rsjKNsB6';
+
+/* 全员共享（只读）：先执行项目里的 supabase-shared-items.sql 建表，并把自己写进 admins；
+   管理员可点头像菜单「发布全员」，也可在 Supabase → Table Editor → shared_items 插行。 */
 
 /* 多源回退加载 supabase-js：任一可达即可完成云端初始化 */
 const SUPABASE_CDNS = [
@@ -630,7 +671,8 @@ const ICON = {
   download: SVG('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path>',13,2.4),
   camera: SVG('<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle>',13,2.2),
   sync: SVG('<path d="M23 4v6h-6M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>',13,2.2),
-  logout: SVG('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path>',13,2.2)
+  logout: SVG('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path>',13,2.2),
+  broadcast: SVG('<path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M17 8a5 5 0 0 1 0 8M20 5a9 9 0 0 1 0 14"></path>',13,2.2)
 };
 function injectIcons(){
   $$('[data-icon]').forEach(el=>{
@@ -1005,12 +1047,101 @@ async function pushToCloud(){
   }
 }
 
+/* ============ 全员共享（只读） ============ */
+let sharedTasks=[], sharedEvents=[];
+function sharedToEvent(it){
+  return {
+    id:'sh_'+it.id, shared:true,
+    title:it.title||'', desc:it.desc||'', place:it.place||'',
+    date:it.start_date, endDate:it.end_date||it.start_date,
+    start:it.start_time||'09:00', end:it.end_time||'10:00',
+    weekly:!!it.weekly, exceptions:[]
+  };
+}
+function sharedToTask(it){
+  return {
+    id:'sh_'+it.id, shared:true,
+    title:it.title||'', desc:it.desc||'', place:it.place||'',
+    status: it.status==='doing' ? 'doing' : 'todo',
+    startDate:it.start_date, endDate:it.end_date||it.start_date,
+    startTime:it.start_time||'09:00', time:it.end_time||'10:00'
+  };
+}
+function isSharedAdded(id){
+  return S.tasks.some(x=>x.fromShared===id) || S.events.some(x=>x.fromShared===id);
+}
+function sharedAddBtn(id){
+  const done = isSharedAdded(id);
+  return `<button type="button" class="add-mine${done?' done':''}" data-shared="${id}"${done?' disabled':''}>${done?'已加入':'＋ 加入我的'}</button>`;
+}
+/* 把全员条目复制成自己的一份（快照，之后互不影响） */
+function addSharedToMine(id){
+  if(isSharedAdded(id)) return;
+  const t = sharedTasks.find(x=>x.id===id);
+  if(t){
+    S.tasks.push({
+      id: uid(), title: t.title, desc: t.desc, place: t.place,
+      status: 'todo', startDate: t.startDate, endDate: t.endDate,
+      startTime: t.startTime, time: t.time, fromShared: id
+    });
+    save(); render();
+    return;
+  }
+  const e = sharedEvents.find(x=>x.id===id);
+  if(e){
+    S.events.push({
+      id: uid(), title: e.title, desc: e.desc, place: e.place,
+      date: e.date, endDate: e.endDate, start: e.start, end: e.end,
+      weekly: !!e.weekly, exceptions: [], fromShared: id
+    });
+    save(); render();
+  }
+}
+/* 读取 shared_items：只读、失败静默；未建表时先执行 supabase-shared-items.sql */
+async function loadSharedItems(){
+  if(!cloudReady || !sb || !currentUser){ sharedTasks=[]; sharedEvents=[]; return; }
+  try{
+    const { data, error } = await sb.from('shared_items')
+      .select('id,kind,title,desc,place,start_date,end_date,start_time,end_time,weekly,status')
+      .eq('active', true)
+      .order('start_date', { ascending: true });
+    if(error) throw error;
+    const list = Array.isArray(data) ? data : [];
+    sharedEvents = list.filter(x => x.kind === 'event').map(sharedToEvent);
+    sharedTasks  = list.filter(x => x.kind !== 'event').map(sharedToTask);
+  }catch(e){
+    sharedTasks=[]; sharedEvents=[];
+    console.warn('[shared_items] 读取失败（未建表请先执行 supabase-shared-items.sql）：' + errText(e));
+  }
+}
+/* 管理员判定：admins 表里有没有自己这一行（RLS 只允许读自己那条） */
+let isAdmin = false;
+async function loadAdminFlag(){
+  isAdmin = false;
+  if(!cloudReady || !sb || !currentUser) return;
+  try{
+    const { data, error } = await sb.from('admins')
+      .select('user_id')
+      .eq('user_id', currentUser.id)
+      .maybeSingle();
+    if(error){
+      if(!isPermissionError(error)) console.warn('[admins] 读取失败：' + errText(error));
+      return;
+    }
+    isAdmin = !!data;
+  }catch(e){
+    isAdmin = false;
+  }
+}
+
 /* ============ 会话处理 ============ */
 async function handleSession(user){
   currentUser = user;
   scope = user.id;
   setSync('已登录','');
   await loadProfile();
+  await loadSharedItems();
+  await loadAdminFlag();
   loadScope(scope);
   render();
   await syncOnLogin();
@@ -1019,6 +1150,8 @@ async function handleSession(user){
 async function handleSignOut(){
   currentUser = null;
   cloudProfile = null;
+  sharedTasks=[]; sharedEvents=[];
+  isAdmin = false;
   scope = 'guest';
   loadScope(scope);
   renderUser();
@@ -1057,6 +1190,8 @@ function renderUser(){
     box.classList.add('hidden');
     $('#userMenu').classList.remove('show');
   }
+  const pub = $('#publishBtn');
+  if(pub) pub.classList.toggle('hidden', !(currentUser && isAdmin));
 }
 
 /* ============ 登录 / 注册 ============ */
@@ -1217,12 +1352,12 @@ function countdown(t){
   return {cls:'', txt:`距截止还有 ${diff} 天`};
 }
 function cardHTML(t){
-  const accent = t.status==='doing' ? '#58a6ff' : '#6e7681';
+  const accent = t.shared ? 'var(--brand)' : (t.status==='doing' ? '#58a6ff' : '#6e7681');
   const cd = countdown(t);
   const sd = t.startDate || t.date || todayStr();
   const ed = t.endDate || t.date || sd;
-  return `<div class="card" draggable="true" data-id="${t.id}" style="--c:${accent}">
-    <div class="t">${esc(t.title)}</div>
+  return `<div class="card${t.shared?' shared':''}" draggable="${t.shared?'false':'true'}" data-id="${t.id}" style="--c:${accent}">
+    <div class="t">${t.shared?'<span class="badge-shared">全员</span>':''}${esc(t.title)}</div>
     ${t.desc?`<div class="d">${esc(t.desc)}</div>`:''}
     <div class="task-time">
       <div class="row">${ICON.cal}<span>开始 <b>${relDate(sd)}</b> ${t.startTime||'--:--'}</span></div>
@@ -1230,10 +1365,11 @@ function cardHTML(t){
     </div>
     ${t.place?`<div class="task-place">${ICON.pin}<span><b>${esc(t.place)}</b></span></div>`:''}
     ${cd?`<div class="countdown"><div class="cd-bar ${cd.cls}">${ICON.clock}<span>${cd.txt}</span></div></div>`:''}
-    <div class="ops">
+    ${t.shared?sharedAddBtn(t.id):''}
+    ${t.shared?'':`<div class="ops">
       <button class="edit" data-a="edit" title="编辑">${ICON.edit}</button>
       <button data-a="del" title="删除">${ICON.close}</button>
-    </div>
+    </div>`}
   </div>`;
 }
 function sortTasks(list){
@@ -1246,7 +1382,7 @@ function sortTasks(list){
 function renderBoard(){
   ORDER.forEach(s=>{
     const b=$(`.body[data-s="${s}"]`);
-    const list=sortTasks(S.tasks.filter(t=>t.status===s));
+    const list=sortTasks(S.tasks.filter(t=>t.status===s).concat(sharedTasks.filter(t=>t.status===s)));
     b.innerHTML=list.length?list.map(cardHTML).join(''):'<div class="empty">暂无任务</div>';
     $(`[data-c="${s}"]`).textContent=list.length;
   });
@@ -1277,7 +1413,7 @@ function removeCardDOM(id){
 }
 function updateCounts(){
   ORDER.forEach(s=>{
-    const list = S.tasks.filter(t=>t.status===s);
+    const list = S.tasks.filter(t=>t.status===s).concat(sharedTasks.filter(t=>t.status===s));
     $(`[data-c="${s}"]`).textContent = list.length;
     const body = $(`.body[data-s="${s}"]`);
     if(!list.length && !body.querySelector('.empty')){
@@ -1313,18 +1449,19 @@ function layout(blocks){
 function evCardHTML(e,date){
   const p=perOf(toMin(e.start));
   const ed = e.endDate || e.date;
-  return `<div class="evcard" data-id="${e.id}" data-date="${date}">
+  return `<div class="evcard${e.shared?' shared':''}" data-id="${e.id}" data-date="${date}">
     <span class="evc-dot" style="background:${p.c}"></span>
     <div class="evc-main">
-      <div class="evc-title">${esc(e.title)}</div>
-      <div class="evc-time">${e.start} – ${e.end} · ${p.n}${e.weekly?'<span class="tag">每周</span>':''}</div>
+      <div class="evc-title">${e.shared?'<span class="badge-shared">全员</span>':''}${esc(e.title)}</div>
+      <div class="evc-time">${e.start} – ${e.end} · ${p.n}${e.weekly?'<span class="tag">每周</span>':''}${e.shared?'<span class="tag shared">只读</span>':''}</div>
       <div class="evc-date">${ICON.cal}<span>截止 <span class="due">${relDate(ed)}</span></span></div>
       ${e.place?`<div class="evc-place">${ICON.pin}<span>${esc(e.place)}</span></div>`:''}
+      ${e.shared?sharedAddBtn(e.id):''}
     </div>
-    <div class="evc-ops">
+    ${e.shared?'':`<div class="evc-ops">
       <button class="evc-edit" data-ev="${e.id}" data-date="${date}" title="编辑">${ICON.edit}</button>
       <button class="evc-del" data-ev="${e.id}" data-date="${date}" title="删除">${ICON.close}</button>
-    </div>
+    </div>`}
   </div>`;
 }
 function renderSchedule(){
@@ -1332,11 +1469,12 @@ function renderSchedule(){
   $('#date').value=d;
   $('#dlb').textContent=`${dt.getMonth()+1}月${dt.getDate()}日 周${wd}${isT?' · 今天':''}`;
 
-  const evs=S.events.filter(e=>occursOn(e,d)).sort((a,b)=>toMin(a.start)-toMin(b.start));
+  const evs=S.events.filter(e=>occursOn(e,d)).concat(sharedEvents.filter(e=>occursOn(e,d)))
+    .sort((a,b)=>toMin(a.start)-toMin(b.start));
   $('#evList').innerHTML=evs.length?evs.map(e=>evCardHTML(e,d)).join(''):'<div class="empty">这一天还没有日程</div>';
   $('#evCount').textContent=evs.length;
 
-  const dayTasks=S.tasks.filter(t=>{
+  const dayTasks=S.tasks.concat(sharedTasks).filter(t=>{
     const sd=t.startDate||t.date; const ed=t.endDate||sd;
     return sd && ed && sd<=d && d<=ed;
   });
@@ -1369,9 +1507,9 @@ function renderSchedule(){
         <div class="et"><span class="badge">任务</span>${timeLabel}</div>
         <div class="en">${esc(b.title)}</div>${placeHtml}</div>`;
     }else{
-      h+=`<div class="ev" data-id="${b.id}" style="top:${top}px;height:${hg}px;left:calc(${left}% + 2px);width:calc(${w}% - 5px);--c:${p.c}">
-        <button class="del" data-ev="${b.id}" data-date="${d}" title="删除">${ICON.close}</button>
-        <div class="et">${b.start}–${b.end}${b.weekly?' · 每周':''}</div><div class="en">${esc(b.title)}</div>${placeHtml}</div>`;
+      h+=`<div class="ev${b.shared?' shared':''}" data-id="${b.id}" style="top:${top}px;height:${hg}px;left:calc(${left}% + 2px);width:calc(${w}% - 5px);--c:${p.c}">
+        ${b.shared?'':`<button class="del" data-ev="${b.id}" data-date="${d}" title="删除">${ICON.close}</button>`}
+        <div class="et">${b.start}–${b.end}${b.weekly?' · 每周':''}${b.shared?' · 全员':''}</div><div class="en">${esc(b.title)}</div>${placeHtml}</div>`;
     }
   });
   if(isT){const n=new Date(),t=(n.getHours()*60+n.getMinutes())/60*H;h+=`<div class="now" style="top:${t}px"></div>`;}
@@ -1397,7 +1535,7 @@ function openM(t, isEdit){
     $('#fs').value='09:00'; $('#fe').value='10:00';
     $('#fweekly').checked=false; $('#fplace').value='';
   }
-  $$('.sw button').forEach(b=>{ b.classList.toggle('active', b.dataset.type===t); b.disabled=!!isEdit; });
+  $('#typeSwitch').querySelectorAll('button').forEach(b=>{ b.classList.toggle('active', b.dataset.type===t); b.disabled=!!isEdit; });
   $('#typeSwitch').style.display=isEdit?'none':'';
   $('#taskF').style.display = t==='task' ? '' : 'none';
   $('#eventF').style.display = t==='event' ? '' : 'none';
@@ -1650,6 +1788,67 @@ function confirmImport(){
   },30);
 }
 
+/* ============ 发布全员（管理员） ============ */
+let pubKind='event';
+function openPublish(){
+  if(!isAdmin){ return; }
+  pubKind='event';
+  $('#pubType').querySelectorAll('button').forEach(b=>b.classList.toggle('active', b.dataset.ptype==='event'));
+  $('#pubTitle').value='';
+  $('#pubDesc').value='';
+  $('#pubPlace').value='';
+  const t=todayStr();
+  $('#pubStartDate').value=t; $('#pubEndDate').value=t;
+  $('#pubStartTime').value='09:00'; $('#pubEndTime').value='10:00';
+  $('#pubWeekly').checked=false;
+  $('#pubStatus').value='todo';
+  $('#pubWeeklyWrap').style.display='';
+  $('#pubStatusWrap').style.display='none';
+  $('#pubHint').textContent='';
+  Modals.open('publishMask');
+  setTimeout(()=>$('#pubTitle').focus(),60);
+}
+function closePublish(){ Modals.close('publishMask'); }
+async function submitPublish(){
+  const hint=$('#pubHint');
+  if(!isAdmin){ hint.textContent='当前账号不是管理员，无法发布'; return; }
+  const title=$('#pubTitle').value.trim();
+  if(!title){ hint.textContent='请输入标题'; $('#pubTitle').focus(); return; }
+  let sd=$('#pubStartDate').value||todayStr();
+  let ed=$('#pubEndDate').value||sd;
+  if(ed<sd){ const t=sd; sd=ed; ed=t; }
+  let st=$('#pubStartTime').value||'09:00';
+  let en=$('#pubEndTime').value||'10:00';
+  if(toMin(en)<=toMin(st)) en=fmtMin(Math.min(1439,toMin(st)+60));
+  const row={
+    kind: pubKind,
+    title,
+    desc: $('#pubDesc').value.trim(),
+    place: $('#pubPlace').value.trim(),
+    start_date: sd,
+    end_date: ed,
+    start_time: st,
+    end_time: en,
+    weekly: pubKind==='event' ? $('#pubWeekly').checked : false,
+    status: pubKind==='task' ? ($('#pubStatus').value||'todo') : 'todo',
+    active: true
+  };
+  hint.textContent='发布中…';
+  try{
+    const { error } = await sb.from('shared_items').insert(row);
+    if(error) throw error;
+    hint.textContent='';
+    closePublish();
+    await loadSharedItems();
+    render();
+  }catch(e){
+    console.error(e);
+    hint.textContent = isPermissionError(e)
+      ? '发布失败：当前账号没有管理员权限（确认已执行新版 SQL，且 admins 表里有你的 user_id）'
+      : '发布失败：' + (errText(e) || '请重试');
+  }
+}
+
 /* ============ 绑定交互 ============ */
 function initBoard(){
   const b=$('#view-board');
@@ -1674,11 +1873,14 @@ function initBoard(){
     });
   });
   b.addEventListener('click',e=>{
+    const addBtn=e.target.closest('button[data-shared]');
+    if(addBtn){ addSharedToMine(addBtn.dataset.shared); return; }
     const editBtn=e.target.closest('button[data-a="edit"]');
     if(editBtn){ openEditTask(editBtn.closest('.card').dataset.id); return; }
     const delBtn=e.target.closest('button[data-a="del"]');
     if(!delBtn) return;
     const id=delBtn.closest('.card').dataset.id;
+    if(!S.tasks.some(x=>x.id===id)) return;   // 全员共享卡片只读，不可删除
     S.tasks=S.tasks.filter(x=>x.id!==id);
     save(); removeCardDOM(id);
   });
@@ -1686,10 +1888,10 @@ function initBoard(){
 function initModal(){
   $('#add').onclick=()=>openM('task',false);
   $('#cancel').onclick=closeM;
-  $$('.sw button').forEach(b=>b.onclick=()=>{
+  $('#typeSwitch').querySelectorAll('button').forEach(b=>b.onclick=()=>{
     if(b.disabled) return;
     mt=b.dataset.type;
-    $$('.sw button').forEach(x=>x.classList.toggle('active', x===b));
+    $('#typeSwitch').querySelectorAll('button').forEach(x=>x.classList.toggle('active', x===b));
     $('#mtitle').textContent = mt==='task'?'新建任务':'新建日程';
     $('#taskF').style.display = mt==='task'?'':'none';
     $('#eventF').style.display = mt==='event'?'':'none';
@@ -1768,6 +1970,8 @@ function initSched(){
   $('#date').onchange=e=>{ if(e.target.value){ S.date=e.target.value; renderSchedule(); } };
 
   $('#evList').addEventListener('click',e=>{
+    const addBtn=e.target.closest('button[data-shared]');
+    if(addBtn){ addSharedToMine(addBtn.dataset.shared); return; }
     const editBtn=e.target.closest('.evc-edit');
     if(editBtn){ openEditEvent(editBtn.dataset.ev); return; }
     const del=e.target.closest('.evc-del');
@@ -1845,7 +2049,7 @@ function initAuthUI(){
   });
 
   $('#userBox').addEventListener('click',e=>{
-    if(e.target.closest('#logoutBtn')||e.target.closest('#syncNowBtn')||e.target.closest('#changeAvatarBtn')) return;
+    if(e.target.closest('#logoutBtn')||e.target.closest('#syncNowBtn')||e.target.closest('#changeAvatarBtn')||e.target.closest('#publishBtn')) return;
     $('#userMenu').classList.toggle('show');
   });
   $('#logoutBtn').onclick=async e=>{
@@ -1859,12 +2063,27 @@ function initAuthUI(){
     await pushToCloud();
     await syncOnLogin();
     await loadProfile();
+    await loadSharedItems();   // 重新拉取全员日程（后台发布后点这里即可看到）
+    await loadAdminFlag();     // 重新判定管理员（刚把自己写进 admins 后点这里即可见发布入口）
     renderUser();
+    render();
   };
   $('#changeAvatarBtn').onclick=e=>{
     e.stopPropagation(); $('#userMenu').classList.remove('show');
     openAvatarModal();
   };
+  $('#publishBtn').onclick=e=>{
+    e.stopPropagation(); $('#userMenu').classList.remove('show');
+    openPublish();
+  };
+  $('#pubCancel').onclick=closePublish;
+  $('#pubSubmit').onclick=submitPublish;
+  $('#pubType').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    pubKind = b.dataset.ptype;
+    $('#pubType').querySelectorAll('button').forEach(x=>x.classList.toggle('active', x===b));
+    $('#pubWeeklyWrap').style.display = pubKind==='event' ? '' : 'none';
+    $('#pubStatusWrap').style.display = pubKind==='task' ? '' : 'none';
+  });
   document.addEventListener('click',e=>{
     if(!e.target.closest('#userBox')) $('#userMenu').classList.remove('show');
   });
