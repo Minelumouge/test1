@@ -420,9 +420,9 @@ body.dark .fab-add{color:var(--brand-text)}
       <div class="f">
         <label>手机号</label>
         <input id="phoneInput" type="tel" autocomplete="username" placeholder="11 位手机号" maxlength="11" inputmode="numeric">
-        <div class="f-tip">手机号将作为账号使用，无需短信验证</div>
+        <div class="f-tip">手机号将作为账号使用，无需验证</div>
       </div>
-      <div class="f"><label>密码（至少 6 位）</label><input id="pwdInput" type="password" autocomplete="current-password" placeholder="••••••"></div>
+      <div class="f"><label>密码（至少 6 位），请保存好密码，丢失无法找回</label><input id="pwdInput" type="password" autocomplete="current-password" placeholder="••••••"></div>
     </div>
     <div id="nickWrap" style="display:none">
       <div class="up-row">
@@ -451,7 +451,7 @@ body.dark .fab-add{color:var(--brand-text)}
     <div class="avatar-preview" id="avatarPreviewBox"></div>
     <div class="f" style="text-align:center">
       <button type="button" class="up-btn" id="pickAvatarBtn">选择图片</button>
-      <div class="up-tip">推荐正方形图片，自动压缩至 200×200</div>
+      <div class="up-tip">推荐使用正方形图片，自动压缩至 200×200</div>
     </div>
     <p class="hint" id="avatarHint"></p>
     <div class="acts">
@@ -468,7 +468,7 @@ body.dark .fab-add{color:var(--brand-text)}
     <h2>导入日程表格</h2>
     <div class="import-hint">
       支持 <b>.csv</b> 与 <b>.xlsx</b>（第一行必须是表头）。自动识别列名：<br>
-      <b>标题</b>（必填）、日期、开始日期、截止日期、开始时间、结束时间、地点、备注、类型（任务/日程）、每周（是/否）。
+      <b>标题</b>（必填）、日期、开始日期、截止日期、开始时间、结束时间、地点、备注、类型（任务/日程）、每周重复（是/否）。
     </div>
     <div class="drop-zone" id="dropZone">
       <span data-icon="upload"></span>
@@ -741,20 +741,96 @@ function setSync(text,cls){
 }
 
 /* ============ 用户资料 ============ */
-async function loadProfile(){
-  if(!currentUser || !sb){ cloudProfile=null; return; }
+let profileCloudBlocked = false;   // profiles 表写入被权限拒绝后，本次会话直接走本机缓存
+const profileCacheKey = id => 'kb_profile_sb2_' + id;
+function errText(e){
+  if(!e) return '';
+  return e.message || e.error_description || e.details || String(e);
+}
+/* 判断是不是“数据库权限 / RLS 拒绝”（PostgREST code 42501） */
+function isPermissionError(e){
+  const code = String((e && e.code) || '');
+  const msg = errText(e);
+  return code === '42501'
+    || /permission denied/i.test(msg)
+    || /row-level security/i.test(msg)
+    || /\bRLS\b/i.test(msg);
+}
+function readProfileCache(id){
   try{
-    const { data } = await sb.from('profiles')
+    const raw = safeGet(profileCacheKey(id));
+    const o = raw ? JSON.parse(raw) : null;
+    return o && typeof o === 'object' ? o : null;
+  }catch(e){ return null; }
+}
+function writeProfileCache(id, patch){
+  const cur = readProfileCache(id) || {};
+  safeSet(profileCacheKey(id), JSON.stringify({ ...cur, ...patch }));
+}
+/* 账号元数据兜底：手机号登录用的是伪邮箱，currentUser.phone 永远为空 */
+function authMeta(){
+  const m = (currentUser && currentUser.user_metadata) || {};
+  return {
+    nick: typeof m.nick === 'string' ? m.nick : '',
+    avatar: typeof m.avatar === 'string' ? m.avatar : '',
+    phone: typeof m.phone === 'string' ? m.phone : ''
+  };
+}
+/* 读取资料：profiles 表 → 注册元数据 → 本机缓存（云端无权限时的兜底） */
+async function loadProfile(){
+  if(!currentUser || !sb){ cloudProfile = null; return; }
+  const meta = authMeta();
+  const cached = readProfileCache(currentUser.id) || {};
+  let row = null;
+  try{
+    const { data, error } = await sb.from('profiles')
       .select('nick, avatar, phone')
       .eq('id', currentUser.id)
       .maybeSingle();
-    if(data){
-      cloudProfile = { nick: data.nick || '', avatar: data.avatar || '', phone: data.phone || '' };
+    if(error){
+      if(isPermissionError(error)) console.warn('[profiles] 读取被拒绝：' + errText(error));
     }else{
-      cloudProfile = { nick: currentUser.phone?.slice(-4) || '用户', avatar: '', phone: currentUser.phone || '' };
+      row = data || null;
     }
   }catch(e){
-    cloudProfile = { nick: currentUser.phone?.slice(-4) || '用户', avatar: '', phone: currentUser.phone || '' };
+    if(isPermissionError(e)) console.warn('[profiles] 读取异常：' + errText(e));
+  }
+  const phone = (row && row.phone) || meta.phone || emailToPhone(currentUser.email) || '';
+  const nick = (row && row.nick) || meta.nick || cached.nick || (phone ? '用户' + phone.slice(-4) : '用户');
+  const avatar = (row && row.avatar) || cached.avatar || meta.avatar || '';
+  cloudProfile = { nick, avatar, phone };
+}
+/* 写入资料：profiles 表优先；被权限拒绝时写本机缓存，保证功能可用 */
+async function saveProfilePatch(patch, userId){
+  const uid = userId || (currentUser && currentUser.id);
+  if(!uid || !sb) throw new Error('请先登录');
+  if(!profileCloudBlocked){
+    try{
+      const { error } = await sb.from('profiles').upsert({ id: uid, ...patch }, { onConflict: 'id' });
+      if(!error) return 'cloud';
+      if(!isPermissionError(error)) throw error;
+      profileCloudBlocked = true;
+      console.warn('[profiles] 云端写入被拒绝（' + errText(error) + '），已改为本机保存。请执行文件顶部的数据库修复 SQL。');
+    }catch(e){
+      if(!isPermissionError(e)) throw e;
+      profileCloudBlocked = true;
+    }
+  }
+  writeProfileCache(uid, patch);
+  return 'local';
+}
+/* 修复数据库权限后，点“立即同步”把本机缓存的资料补传云端 */
+async function flushProfileCache(){
+  const uid = currentUser && currentUser.id;
+  if(!uid || !sb) return;
+  const cached = readProfileCache(uid);
+  if(!cached) return;
+  profileCloudBlocked = false;
+  try{
+    const where = await saveProfilePatch(cached, uid);
+    if(where === 'cloud') safeDel(profileCacheKey(uid));
+  }catch(e){
+    console.warn('资料重试上传失败：' + errText(e));
   }
 }
 
@@ -1052,12 +1128,12 @@ async function submitAuth(){
       });
       if(error) throw error;
       if(data.user){
-        await sb.from('profiles').upsert({
-          id: data.user.id,
-          phone,
-          nick,
-          avatar: draftAvatar || ''
-        }, { onConflict: 'id' });
+        try{
+          // 开启邮箱确认时 data.session 为空，此时由数据库触发器补建资料行
+          if(data.session) await saveProfilePatch({ phone, nick, avatar: draftAvatar || '' }, data.user.id);
+        }catch(err){
+          console.warn('注册资料写入失败（执行文件顶部的修复 SQL 后可重试）：', err);
+        }
       }
       closeLogin();
     }
@@ -1109,19 +1185,23 @@ function renderAvatarPreview(){
 async function saveAvatar(){
   if(!currentUser || !sb){ $('#avatarHint').textContent='请先登录'; return; }
   if(!pendingAvatar){ $('#avatarHint').textContent='请先选择图片'; return; }
+  const hint = $('#avatarHint');
+  hint.textContent = '保存中…';
   try{
-    $('#avatarHint').textContent='保存中…';
-    const { error } = await sb.from('profiles').upsert({
-      id: currentUser.id,
-      avatar: pendingAvatar
-    }, { onConflict: 'id' });
-    if(error) throw error;
-    cloudProfile = { ...(cloudProfile||{}), avatar: pendingAvatar };
+    const where = await saveProfilePatch({ avatar: pendingAvatar });
+    cloudProfile = { ...(cloudProfile || {}), avatar: pendingAvatar };
     renderUser();
-    closeAvatarModal();
+    if(where === 'cloud'){
+      hint.textContent = '';
+      closeAvatarModal();
+    }else{
+      hint.textContent = '已保存到本机：云端 profiles 表拒绝了写入（permission denied）。请执行文件顶部的修复 SQL，再点「立即同步」补传云端。';
+    }
   }catch(e){
     console.error(e);
-    $('#avatarHint').textContent = '保存失败：' + (e.message || '请重试');
+    hint.textContent = isPermissionError(e)
+      ? '保存失败：云端 profiles 表未授权（permission denied），请先执行文件顶部的数据库修复 SQL'
+      : '保存失败：' + (errText(e) || '请重试');
   }
 }
 
@@ -1775,8 +1855,11 @@ function initAuthUI(){
   $('#syncNowBtn').onclick=async e=>{
     e.stopPropagation(); $('#userMenu').classList.remove('show');
     if(!cloudReady || !currentUser){ setHint('请先登录'); return; }
+    await flushProfileCache();   // 数据库权限修好后，把本机缓存的头像/昵称补传云端
     await pushToCloud();
     await syncOnLogin();
+    await loadProfile();
+    renderUser();
   };
   $('#changeAvatarBtn').onclick=e=>{
     e.stopPropagation(); $('#userMenu').classList.remove('show');
